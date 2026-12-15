@@ -1,36 +1,46 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# FlowForge
 
-## Getting Started
+FlowForge turns rough process notes into an editable workflow map, a step-by-step SOP, and a run-ready checklist. It asks a short set of interactive clarification questions before assembling the deliverables.
 
-First, run the development server:
+**Product owner:** [Aaditya (@aaditya125)](https://github.com/aaditya125). Built with AI coding assistance.
+
+## What it does
+
+- Accepts process descriptions and uploaded plain-text or Markdown notes.
+- Asks interactive clarification questions before generating the playbook.
+- Produces an editable workflow map, a step-by-step SOP, and a completion checklist.
+- Exports the playbook as Markdown or JSON.
+- Runs in demo mode without an API key; OpenAI structured generation is optional.
+
+## Run locally
 
 ```bash
+npm install
+cp .env.example .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The app works without credentials using a deterministic demo workflow. To enable AI-generated questions and workflow content, add an OpenAI API key to `.env.local`:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```text
+OPENAI_API_KEY=your-key
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The app uses `gpt-4o-mini` with strict Zod-validated structured output. Uploaded source files are read in the browser; supported formats are `.txt`, `.md`, and `.text`, up to 20,000 characters. Generated drafts are held in client state and are not persisted.
 
-## Learn More
+## Project structure
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```text
+src/
+  agent/
+    orchestrator.ts         # AI generation and local demo mode
+    prompts.ts              # Consultant prompts
+    schema.ts               # Strict structured-output schemas
+  app/
+    api/flowforge/route.ts  # Validated, rate-limited generation endpoint
+    globals.css
+    layout.tsx
+    page.tsx
+  components/
+    AgentWorkspace.tsx      # Notes, clarification cards, and deliverables
+```
